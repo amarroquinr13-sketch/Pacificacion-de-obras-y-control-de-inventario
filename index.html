@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Planificación de obras y control de inventario</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --accent:#2563eb;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --danger:#ef4444;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:#111}
+    header{
+      background:linear-gradient(90deg,var(--accent), #4f46e5);
+      color:#fff;padding:18px 20px;
+      display:flex;gap:12px;align-items:center;justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    header h1{font-size:18px;margin:0}
+    header p{margin:0;opacity:.92;font-size:13px}
+    .container{max-width:1100px;margin:20px auto;padding:0 16px}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:14px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:10px;padding:14px;box-shadow:0 1px 6px rgba(16,24,40,.06);
+    }
+    .card h2{margin:0 0 8px;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+    .actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    button{
+      background:var(--accent);border:0;color:#fff;padding:8px 12px;border-radius:8px;font-weight:600;
+      cursor:pointer;
+    }
+    button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,.12)}
+    small{color:var(--muted)}
+    .module-view{margin-top:18px}
+    .hidden{display:none}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    .form-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    input[type=text], input[type=number], select{
+      padding:8px;border-radius:8px;border:1px solid #e5e7eb;flex:1;min-width:120px;
+    }
+    .small{font-size:13px}
+    .log-btn{background:var(--muted);color:#fff;padding:6px 8px;border-radius:6px;border:0}
+    .topbar{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    }
+    .search{padding:8px;border-radius:8px;border:1px solid #e5e7eb;min-width:180px}
+    footer{margin:30px 0 80px;color:var(--muted);font-size:13px;text-align:center}
+    @media (max-width:520px){ header h1{font-size:16px} }
+    .pill{display:inline-block;background:#eef2ff;color:#3730a3;padding:6px 10px;border-radius:999px;font-size:13px}
+    .btn-danger{background:var(--danger)}
+    .btn-success{background:var(--success)}
+    .note{background:#fff8e5;padding:10px;border-radius:8px;border:1px solid #f3e6bf;color:#7a5a00}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Planificación de obras y control de inventario</h1>
+      <p class="small">4 módulos: Inventario, Maquinaria, Planificación y Control de personal</p>
+    </div>
+    <div class="topbar">
+      <span class="pill">Proyecto: Predeterminado</span>
+      <button class="ghost" id="btn-reset">Borrar datos (local)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <article class="card">
+        <h2>Control de inventario</h2>
+        <p>Registra materiales, cantidades, ubicación y notas. Guarda en el navegador (localStorage).</p>
+        <div class="actions">
+          <button onclick="showModule('inventario')">Abrir inventario</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Control de maquinaria</h2>
+        <p>Registra equipos, estado, horas de uso y responsable.</p>
+        <div class="actions">
+          <button onclick="showModule('maquinaria')">Abrir maquinaria</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Planificación de la obra</h2>
+        <p>Lista de tareas y fechas proyectadas. Ideal para ver hitos rápidos.</p>
+        <div class="actions">
+          <button onclick="showModule('planificacion')">Abrir planificación</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Control de ingresos y salidas</h2>
+        <p>Registro simple de personal: nombre, entrada, salida y proyecto.</p>
+        <div class="actions">
+          <button onclick="showModule('personal')">Abrir control de personal</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="module-area" class="module-view">
+      <div id="inventario" class="card hidden">
+        <h2>Inventario</h2>
+        <p class="small">Añade materiales y cantidades. Datos guardados localmente para pruebas.</p>
+        <div class="form-row">
+          <input id="inv-nombre" type="text" placeholder="Material (ej. Tubo PVC 1.2m)">
+          <input id="inv-cant" type="number" placeholder="Cantidad" min="0">
+          <input id="inv-ubic" type="text" placeholder="Ubicación (obra/bodega)">
+          <button onclick="invAdd()">Añadir</button>
+        </div>
+        <div style="margin-top:10px;overflow:auto">
+          <table id="inv-table"><thead><tr><th>Material</th><th>Cantidad</th><th>Ubicación</th><th>Nota</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Hecho para subir a GitHub · Archivo: <strong>index.html</strong> · Datos guardados solo en tu navegador (localStorage)
+    </footer>
+  </main>
+
+  <script>
+    const qs = id => document.getElementById(id);
+    const KEYS = { INV: 'pg_inv_v1' };
+    function showModule(name){ ['inventario'].forEach(id=>{const el=qs(id);if(id===name)el.classList.remove('hidden');else el.classList.add('hidden');});}
+    function invLoad(){const data=JSON.parse(localStorage.getItem(KEYS.INV)||'[]');const tbody=qs('inv-table').querySelector('tbody');tbody.innerHTML='';data.forEach((r,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r.nombre}</td><td>${r.cantidad}</td><td>${r.ubic}</td><td>${r.nota||''}</td><td><button class='ghost' onclick='invDel(${i})'>Eliminar</button></td>`;tbody.appendChild(tr);});}
+    function invAdd(){const n=qs('inv-nombre').value.trim();const c=Number(qs('inv-cant').value)||0;const u=qs('inv-ubic').value.trim();if(!n)return alert('Ingrese nombre');const arr=JSON.parse(localStorage.getItem(KEYS.INV)||'[]');arr.push({nombre:n,cantidad:c,ubic:u,nota:''});localStorage.setItem(KEYS.INV',JSON.stringify(arr));qs('inv-nombre').value='';qs('inv-cant').value='';qs('inv-ubic').value='';invLoad();}
+    function invDel(i){const arr=JSON.parse(localStorage.getItem(KEYS.INV)||'[]');arr.splice(i,1);localStorage.setItem(KEYS.INV,JSON.stringify(arr));invLoad();}
+    (function init(){invLoad();showModule('inventario');})(); 
+  </script>
+</body>
+</html>
